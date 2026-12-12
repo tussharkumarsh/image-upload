@@ -49,3 +49,16 @@ export async function requireSuperAdmin(): Promise<CurrentUser> {
   if (user.role !== "super_admin") redirect("/dashboard");
   return user;
 }
+
+/** Redirects to the dashboard unless the user has one of the given roles. */
+export async function requireRole(...roles: MediaRole[]): Promise<CurrentUser> {
+  const user = await requireUser();
+  if (!roles.includes(user.role)) redirect("/dashboard");
+  return user;
+}
+
+/** For server actions: returns the user only if they are an active Super Admin. */
+export async function getSuperAdminOrNull(): Promise<CurrentUser | null> {
+  const user = await getCurrentUser();
+  return user && user.role === "super_admin" ? user : null;
+}
