@@ -22,3 +22,7 @@ export const ALLOWED_MIME_TYPES = {
 export type AllowedMimeType = keyof typeof ALLOWED_MIME_TYPES;
 export type MediaFileType = "image" | "video" | "document";
 export type MediaRole = "super_admin" | "team_member" | "client";
+
+/** Bulk ZIP download limits (the ZIP is built in the browser). */
+export const BULK_MAX_FILES = 100;
+export const BULK_MAX_BYTES = 300 * 1024 * 1024;

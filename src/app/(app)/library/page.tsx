@@ -1,13 +1,13 @@
-/* eslint-disable @next/next/no-img-element -- signed, short-lived Supabase URLs; no image optimizer on the Free plan */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, PageHeader } from "@/components/page-header";
 import { inputClass, labelClass } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { formatBytes, formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { loadFolders } from "@/lib/media/folders";
 import { signPaths } from "@/lib/media/signed-urls";
 import { createClient } from "@/lib/supabase/server";
+import { LibraryResults } from "./results";
 
 export const metadata: Metadata = { title: "Library · Media Library" };
 
@@ -217,66 +217,23 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
         <Card>
           <p className="text-sm text-slate-500">No files match these filters.</p>
         </Card>
-      ) : view === "grid" ? (
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-          {files.map((f) => {
-            const src = signed.get(thumbSource(f) ?? "");
-            return (
-              <li key={f.id}>
-                <Link href={`/library/${f.id}`} className="group block overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-slate-400">
-                  <div className="relative aspect-square bg-slate-100">
-                    {src ? (
-                      <img src={src} alt={f.original_filename} loading="lazy" className="h-full w-full object-cover" />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-xs uppercase text-slate-400">{f.file_type}</div>
-                    )}
-                    {f.file_type === "video" ? (
-                      <span className="absolute bottom-2 left-2 rounded bg-black/70 px-1.5 py-0.5 text-xs text-white">Video</span>
-                    ) : null}
-                  </div>
-                  <div className="p-2">
-                    <p className="truncate text-sm font-medium text-slate-900" title={f.original_filename}>{f.original_filename}</p>
-                    <p className="truncate text-xs text-slate-500">
-                      {multiClient ? `${clientName.get(f.client_id) ?? ""} · ` : ""}{formatBytes(Number(f.size_bytes))}
-                    </p>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
       ) : (
-        <Card>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="text-slate-500">
-                <tr>
-                  <th className="py-2 pr-4 font-medium">File</th>
-                  {multiClient ? <th className="py-2 pr-4 font-medium">Client</th> : null}
-                  <th className="py-2 pr-4 font-medium">Folder</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 pr-4 text-right font-medium">Size</th>
-                  <th className="py-2 text-right font-medium">Uploaded</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {files.map((f) => (
-                  <tr key={f.id}>
-                    <td className="py-2 pr-4">
-                      <Link href={`/library/${f.id}`} className="font-medium text-slate-900 hover:underline">{f.original_filename}</Link>
-                      <span className="ml-2 text-xs uppercase text-slate-400">{f.file_type}</span>
-                    </td>
-                    {multiClient ? <td className="py-2 pr-4">{clientName.get(f.client_id) ?? "—"}</td> : null}
-                    <td className="py-2 pr-4">{f.folder_id ? (folderPath.get(f.folder_id) ?? "—") : "—"}</td>
-                    <td className="py-2 pr-4 capitalize">{f.publication_status.replace("_", " ")}</td>
-                    <td className="py-2 pr-4 text-right tabular-nums">{formatBytes(Number(f.size_bytes))}</td>
-                    <td className="py-2 text-right">{formatDate(f.created_at)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <LibraryResults
+          view={view}
+          multiClient={multiClient}
+          selectable={!showDeleted}
+          items={files.map((f) => ({
+            id: f.id,
+            name: f.original_filename,
+            fileType: f.file_type,
+            size: Number(f.size_bytes),
+            thumbUrl: signed.get(thumbSource(f) ?? "") ?? null,
+            clientName: clientName.get(f.client_id) ?? "",
+            folderPath: f.folder_id ? (folderPath.get(f.folder_id) ?? "") : "",
+            status: f.publication_status,
+            uploaded: formatDate(f.created_at),
+          }))}
+        />
       )}
 
       {pages > 1 ? (
