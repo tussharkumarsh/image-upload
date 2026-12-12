@@ -8,6 +8,10 @@ type NavItem = { href: string; label: string; roles: MediaRole[] };
 
 const ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", roles: ["super_admin", "team_member", "client"] },
+  { href: "/library", label: "Library", roles: ["super_admin", "team_member", "client"] },
+  { href: "/upload", label: "Upload", roles: ["super_admin", "team_member", "client"] },
+  { href: "/folders", label: "Folders", roles: ["super_admin", "team_member"] },
+  { href: "/tags", label: "Tags", roles: ["super_admin", "team_member"] },
   { href: "/clients", label: "Clients", roles: ["super_admin", "team_member"] },
   { href: "/team", label: "Team", roles: ["super_admin"] },
   { href: "/users", label: "Users", roles: ["super_admin"] },
