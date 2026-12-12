@@ -36,7 +36,9 @@ grant usage on schema media_private to authenticated, service_role;
 -- Tables
 -- -----------------------------------------------------------------------------
 create table public.media_user_profiles (
-  id          uuid primary key references auth.users (id) on delete cascade,
+  -- Same id as the Supabase Auth user. Deliberately NO foreign key to auth.users,
+  -- so this migration adds nothing (not even an FK trigger or lock) to any existing table.
+  id          uuid primary key,
   email       text not null,
   full_name   text,
   role        text not null default 'team_member'
