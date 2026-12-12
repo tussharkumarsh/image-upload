@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/auth"];
+// /api/cron checks its own CRON_SECRET bearer token.
+const PUBLIC_PATHS = ["/login", "/auth", "/api/cron"];
 
 /** Refreshes the Supabase session cookie on every request and redirects signed-out users to /login. */
 export async function updateSession(request: NextRequest) {

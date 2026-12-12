@@ -8,6 +8,7 @@ import { logAudit } from "@/lib/audit";
 import { getCurrentUser, getSuperAdminOrNull } from "@/lib/auth";
 import { MEDIA_BUCKET } from "@/lib/config";
 import { getClientAccess } from "@/lib/media/access";
+import { removeFromPublic } from "@/lib/media/publish";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,7 +19,7 @@ async function loadVisibleFile(fileId: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("media_files")
-    .select("id, client_id, storage_path, thumbnail_path, deleted_at, original_filename")
+    .select("id, client_id, storage_path, thumbnail_path, public_path, deleted_at, original_filename")
     .eq("id", fileId)
     .maybeSingle();
   return data;
@@ -138,10 +139,16 @@ export async function deleteFileAction(formData: FormData): Promise<void> {
   const access = await getClientAccess(user, file.client_id);
   if (!access.canDelete) return;
 
+  // A deleted file must not stay reachable through its public link.
+  if (!(await removeFromPublic(file.public_path))) return;
   const admin = createAdminClient();
   const { error } = await admin
     .from("media_files")
-    .update({ deleted_at: new Date().toISOString(), deleted_by: user.id })
+    .update({
+      deleted_at: new Date().toISOString(),
+      deleted_by: user.id,
+      ...(file.public_path ? { publication_status: "unpublished", public_path: null, public_url: null } : {}),
+    })
     .eq("id", file.id)
     .is("deleted_at", null);
   if (error) return;
@@ -173,6 +180,7 @@ export async function purgeFileAction(formData: FormData): Promise<void> {
   const file = await loadVisibleFile(id.data);
   if (!file || !file.deleted_at) return;
 
+  if (!(await removeFromPublic(file.public_path))) return;
   const db = createAdminClient();
   const paths = [file.storage_path, file.thumbnail_path].filter((p): p is string => Boolean(p));
   const { error: storageError } = await db.storage.from(MEDIA_BUCKET).remove(paths);
