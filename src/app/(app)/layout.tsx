@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Nav } from "@/components/nav";
 import { requireUser } from "@/lib/auth";
 
 const ROLE_LABEL = {
@@ -29,7 +30,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 md:flex-row">
+        <aside className="md:w-48 md:shrink-0">
+          <Nav role={user.role} />
+        </aside>
+        <main className="min-w-0 flex-1">{children}</main>
+      </div>
     </div>
   );
 }
