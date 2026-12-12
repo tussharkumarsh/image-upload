@@ -1,6 +1,9 @@
 /** App-wide limits. Keep in sync with the media-library bucket settings. */
 export const MEDIA_BUCKET = "media-library";
 
+/** Public bucket: holds copies of PUBLISHED files only. */
+export const PUBLIC_BUCKET = "media-public";
+
 /** 50 MB: Supabase Free plan maximum and the limit chosen for this project. */
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 

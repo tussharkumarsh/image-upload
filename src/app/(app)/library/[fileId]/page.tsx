@@ -11,6 +11,7 @@ import { signDownload, signPaths } from "@/lib/media/signed-urls";
 import { createClient } from "@/lib/supabase/server";
 import { deleteFileAction, purgeFileAction, restoreFileAction } from "../actions";
 import { FileDetailsForm, FileTagsForm } from "./forms";
+import { PublishPanel } from "./publish-panel";
 
 export const metadata: Metadata = { title: "File · Media Library" };
 
@@ -34,7 +35,7 @@ export default async function FileDetailsPage({ params }: PageProps<"/library/[f
   const { data: file } = await supabase
     .from("media_files")
     .select(
-      "id, client_id, folder_id, original_filename, file_type, mime_type, size_bytes, width, height, duration_seconds, storage_path, thumbnail_path, description, publication_status, upload_status, uploaded_by, created_at, updated_at, deleted_at",
+      "id, client_id, folder_id, original_filename, file_type, mime_type, size_bytes, width, height, duration_seconds, storage_path, thumbnail_path, description, publication_status, public_url, upload_status, uploaded_by, created_at, updated_at, deleted_at",
     )
     .eq("id", fileId)
     .maybeSingle();
@@ -106,6 +107,19 @@ export default async function FileDetailsPage({ params }: PageProps<"/library/[f
             </dl>
             {!access.canEdit && file.description ? <p className="mt-3 text-sm text-slate-700">{file.description}</p> : null}
           </Card>
+
+          {!file.deleted_at ? (
+            <Card title="Publish and share">
+              <PublishPanel
+                fileId={file.id}
+                title={file.original_filename}
+                status={file.publication_status}
+                publicUrl={file.public_url}
+                canPublish={access.canPublish}
+                canEdit={access.canEdit}
+              />
+            </Card>
+          ) : null}
 
           {access.canEdit && !file.deleted_at ? (
             <>

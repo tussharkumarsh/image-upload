@@ -7,7 +7,7 @@ Client-wise image and video management platform. Next.js (App Router, TypeScript
 This app shares a Supabase project with another live application. It must only ever touch its own resources:
 
 - Tables, views and functions prefixed `media_` (helper functions live in the `media_private` schema).
-- The `media-library` storage bucket (and, once approved, `media-public`).
+- The `media-library` (private) and `media-public` (published copies only) storage buckets.
 - Migrations in `supabase/migrations/` are additive only: no `alter`, `drop`, `truncate` or data changes on anything that isn't `media_*`.
 
 ## Local setup
@@ -41,3 +41,9 @@ select id, email, 'Your Name', 'super_admin' from auth.users where email = 'you@
 - `npm run lint`: ESLint
 - `npm run typecheck`: TypeScript
 - `npm run build`: production build
+
+## Publishing and cleanup
+
+- **Publish** copies a file from the private `media-library` bucket into the public `media-public` bucket and stores its public link. **Unpublish**, delete and permanent delete remove the public copy.
+- Super Admins and team members with *Publish* permission publish directly; team members with *Edit* permission send a request that appears under **Review**.
+- `vercel.json` schedules `/api/cron/cleanup` daily at 03:00 IST. It removes uploads that never finished (older than 24 hours) and needs `CRON_SECRET` set in the Vercel project.
