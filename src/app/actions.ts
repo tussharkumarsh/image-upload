@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/lib/action-state";
 import { BLOB_TAG } from "@/lib/blob";
-import { UNLOCK_COOKIE, isUnlocked, unlockToken } from "@/lib/guard";
+import { UNLOCK_COOKIE, appPassword, isUnlocked, normalizePassword, safeEqual, unlockToken } from "@/lib/guard";
 import { SEGMENT, parseFilePath, slugify } from "@/lib/paths";
 import { canWrite } from "@/lib/session";
 
@@ -76,9 +76,9 @@ export async function refreshListingAction() {
 export async function unlockAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const token = await unlockToken();
   if (!token) redirect("/");
-  const candidate = String(formData.get("password") ?? "");
-  const expected = process.env.APP_PASSWORD ?? "";
-  if (candidate.length === 0 || candidate !== expected) return { error: "Wrong password." };
+  const candidate = normalizePassword(String(formData.get("password") ?? ""));
+  const expected = appPassword();
+  if (candidate.length === 0 || !safeEqual(candidate, expected)) return { error: "Wrong password." };
   const store = await cookies();
   store.set(UNLOCK_COOKIE, token, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
   redirect("/");
