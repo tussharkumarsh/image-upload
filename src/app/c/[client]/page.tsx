@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Card, PageHeader } from "@/components/page-header";
 import { FileGrid } from "@/components/file-grid";
 import { listLevel } from "@/lib/blob";
-import { toGridFiles } from "@/lib/grid";
+import { loadDestinations, toGridFiles } from "@/lib/grid";
 import { SEGMENT, titleOf } from "@/lib/paths";
 import { DeleteFolderForm, NewFolderForm } from "../../forms";
 
@@ -14,6 +14,7 @@ export default async function ClientPage({ params }: PageProps<"/c/[client]">) {
   if (!SEGMENT.test(client)) notFound();
   const [{ folders: clients }, { folders, files }] = await Promise.all([listLevel(""), listLevel(`${client}/`)]);
   if (!clients.includes(client)) notFound();
+  const destinations = files.length ? await loadDestinations() : [];
 
   return (
     <div className="space-y-6">
@@ -52,7 +53,7 @@ export default async function ClientPage({ params }: PageProps<"/c/[client]">) {
       </div>
       {files.length ? (
         <Card title="Files not in a folder">
-          <FileGrid files={toGridFiles(files)} zipName={client} />
+          <FileGrid files={toGridFiles(files)} zipName={client} destinations={destinations} current={{ client, folder: null }} />
         </Card>
       ) : null}
     </div>
