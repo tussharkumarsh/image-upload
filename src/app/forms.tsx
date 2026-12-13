@@ -56,7 +56,7 @@ export function UnlockForm() {
     <form action={action} className="space-y-3">
       <div>
         <label htmlFor="password" className={labelClass}>Password</label>
-        <input id="password" name="password" type="password" required autoComplete="current-password" className={inputClass} />
+        <input id="password" name="password" type="password" required autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={inputClass} />
       </div>
       <div className="flex items-center gap-3">
         <SubmitButton pendingLabel="Checking…">Unlock</SubmitButton>
