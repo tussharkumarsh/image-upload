@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Card, PageHeader } from "@/components/page-header";
 import { FileGrid } from "@/components/file-grid";
 import { listLevel } from "@/lib/blob";
-import { toGridFiles } from "@/lib/grid";
+import { loadDestinations, toGridFiles } from "@/lib/grid";
 import { SEGMENT, titleOf } from "@/lib/paths";
 import { DeleteFolderForm } from "../../../forms";
 
@@ -14,6 +14,7 @@ export default async function FolderPage({ params }: PageProps<"/c/[client]/[fol
   if (!SEGMENT.test(client) || !SEGMENT.test(folder)) notFound();
   const [{ folders }, { files }] = await Promise.all([listLevel(`${client}/`), listLevel(`${client}/${folder}/`)]);
   if (!folders.includes(folder)) notFound();
+  const destinations = await loadDestinations();
 
   return (
     <div className="space-y-6">
@@ -25,7 +26,7 @@ export default async function FolderPage({ params }: PageProps<"/c/[client]/[fol
           Upload here
         </Link>
       </PageHeader>
-      <FileGrid files={toGridFiles(files)} zipName={`${client}-${folder}`} />
+      <FileGrid files={toGridFiles(files)} zipName={`${client}-${folder}`} destinations={destinations} current={{ client, folder }} />
       {files.length === 0 ? (
         <Card title="Delete folder">
           <DeleteFolderForm client={client} folder={folder} label="Delete this empty folder" />

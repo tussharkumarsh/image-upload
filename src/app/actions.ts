@@ -9,6 +9,7 @@ import { BLOB_TAG } from "@/lib/blob";
 import { UNLOCK_COOKIE, appPassword, isUnlocked, normalizePassword, safeEqual, unlockToken } from "@/lib/guard";
 import { SEGMENT, parseFilePath, slugify } from "@/lib/paths";
 import { canWrite } from "@/lib/session";
+import { destinationExists, moveFile } from "@/lib/move";
 import { indexPath, registerShortLink } from "@/lib/shortlinks";
 
 const LOCKED: ActionState = { error: "Unlock the app first." };
@@ -53,6 +54,34 @@ export async function deleteFileAction(pathname: string): Promise<{ ok: boolean;
   await del(index ? [pathname, index] : pathname);
   updateTag(BLOB_TAG);
   return { ok: true };
+}
+
+export type MoveResult = { ok: boolean; moved: number; error?: string };
+
+/**
+ * Moves files to another client/folder. With exactly one file, `newName`
+ * also renames it. Short links keep working (the file code doesn't change).
+ */
+export async function moveFilesAction(pathnames: string[], client: string, folder: string | null, newName?: string): Promise<MoveResult> {
+  if (!(await canWrite())) return { ok: false, moved: 0, error: "Unlock the app first." };
+  const list = [...new Set(pathnames)].slice(0, 200);
+  if (list.length === 0) return { ok: false, moved: 0, error: "Choose at least one file." };
+  if (list.some((p) => !parseFilePath(p))) return { ok: false, moved: 0, error: "Invalid file." };
+  if (!(await destinationExists(client, folder || null))) return { ok: false, moved: 0, error: "That folder doesn't exist." };
+  const rename = list.length === 1 && newName !== undefined && newName.trim() !== "" ? newName : undefined;
+  let moved = 0;
+  let error: string | undefined;
+  for (const p of list) {
+    try {
+      await moveFile(p, client, folder || null, rename);
+      moved++;
+    } catch (e) {
+      const text = e instanceof Error ? e.message : "Move failed.";
+      error = /exist/i.test(text) ? "A file with that name is already in the folder." : text;
+    }
+  }
+  updateTag(BLOB_TAG);
+  return { ok: !error, moved, error };
 }
 
 /** Deletes an EMPTY folder or client (only its marker). */
