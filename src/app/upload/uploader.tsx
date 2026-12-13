@@ -85,16 +85,16 @@ export function Uploader({ clients, initialClient, initialFolder }: { clients: C
           onUploadProgress: ({ percentage }) => patch(item.id, { progress: Math.round(percentage) }),
         });
         patch(item.id, { status: "done", progress: 100 });
-        return true;
+        return pathname;
       } catch (e) {
         const text = e instanceof Error ? e.message : "Upload failed.";
         // A name clash is very unlikely (random suffix), but retry with a new one if it happens.
         if (/already exists/i.test(text) && attempt < 2) continue;
         patch(item.id, { status: "error", error: text });
-        return false;
+        return null;
       }
     }
-    return false;
+    return null;
   }
 
   async function start() {
@@ -107,13 +107,14 @@ export function Uploader({ clients, initialClient, initialFolder }: { clients: C
     try {
       const target = await resolveFolder();
       if (target === false) return;
-      let ok = 0;
+      const done: string[] = [];
       // Three at a time keeps big batches moving without flooding the connection.
       for (let i = 0; i < queue.length; i += 3) {
         const results = await Promise.all(queue.slice(i, i + 3).map((it) => uploadOne(it, target)));
-        ok += results.filter(Boolean).length;
+        for (const r of results) if (r) done.push(r);
       }
-      await refreshListingAction();
+      const ok = done.length;
+      await refreshListingAction(done);
       router.refresh();
       const where = target ? `${titleOf(client)} / ${titleOf(target)}` : titleOf(client);
       setMessage(ok === queue.length ? { success: `Uploaded ${ok} file(s) to ${where}.` } : { error: `${ok} of ${queue.length} uploaded. See the errors below.` });

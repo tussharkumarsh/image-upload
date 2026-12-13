@@ -9,6 +9,7 @@ import { BLOB_TAG } from "@/lib/blob";
 import { UNLOCK_COOKIE, isUnlocked, unlockToken } from "@/lib/guard";
 import { SEGMENT, parseFilePath, slugify } from "@/lib/paths";
 import { canWrite } from "@/lib/session";
+import { indexPath, registerShortLink } from "@/lib/shortlinks";
 
 const LOCKED: ActionState = { error: "Unlock the app first." };
 
@@ -48,7 +49,8 @@ export async function ensureFolderAction(client: string, name: string): Promise<
 export async function deleteFileAction(pathname: string): Promise<{ ok: boolean; error?: string }> {
   if (!(await canWrite())) return { ok: false, error: "Unlock the app first." };
   if (!parseFilePath(pathname)) return { ok: false, error: "Invalid file." };
-  await del(pathname);
+  const index = indexPath(pathname);
+  await del(index ? [pathname, index] : pathname);
   updateTag(BLOB_TAG);
   return { ok: true };
 }
@@ -68,8 +70,10 @@ export async function deleteFolderAction(_prev: ActionState, formData: FormData)
   redirect(folder ? `/c/${client}` : "/");
 }
 
-/** Called by the uploader after files finish, so the lists show them. */
-export async function refreshListingAction() {
+/** Called by the uploader after files finish: saves short codes and refreshes the lists. */
+export async function refreshListingAction(pathnames: string[] = []) {
+  if (!(await canWrite())) return;
+  await Promise.all(pathnames.filter((p) => parseFilePath(p)).slice(0, 200).map((p) => registerShortLink(p).catch(() => undefined)));
   updateTag(BLOB_TAG);
 }
 

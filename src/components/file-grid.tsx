@@ -51,7 +51,7 @@ function FileCard({ file, selected, onToggle }: { file: GridFile; selected: bool
           <span className="sr-only">Select {file.name}</span>
           <input type="checkbox" checked={selected} onChange={onToggle} className="h-4 w-4" />
         </label>
-        <a href={file.url} target="_blank" rel="noopener noreferrer" className="block h-full w-full">
+        <a href={file.shortUrl} target="_blank" rel="noopener noreferrer" className="block h-full w-full">
           {file.video ? (
             <video src={`${file.url}#t=0.5`} preload="metadata" muted playsInline className="h-full w-full object-cover" />
           ) : (

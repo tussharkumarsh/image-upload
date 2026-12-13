@@ -8,7 +8,7 @@ A simple client-wise image and video library built with Next.js and Vercel Blob.
 - **Clients** page: create a client, then open it to add folders.
 - **Upload** page: choose the client and the folder (or create a new folder right there), then drag in images or videos. JPG, PNG, WebP, GIF, MP4 and WebM up to 50 MB each.
 - Each file has Copy link, WhatsApp share, Download and Delete. Select several files to download them as one ZIP.
-- Short links look like `https://<your-domain>/m/client/folder/file-name-xxxxxx.jpg` and redirect to the file.
+- Short links look like `https://<your-domain>/s/5nhkp9.jpg` (the 6-character code at the end of every file name). Images up to 10 MB are served from your own domain; bigger files redirect to Vercel Blob. Older `/m/client/folder/file` links keep working.
 
 ## Environment variables
 

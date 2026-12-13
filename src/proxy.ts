@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { UNLOCK_COOKIE, isUnlocked, passwordEnabled } from "@/lib/guard";
 
-const OPEN_PATHS = ["/unlock", "/m/"];
+const OPEN_PATHS = ["/unlock", "/m/", "/s/"];
 
 export async function proxy(request: NextRequest) {
   if (!passwordEnabled()) return NextResponse.next();
