@@ -1,6 +1,6 @@
-/* eslint-disable @next/next/no-img-element -- files are served straight from Vercel Blob */
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { downloadZip } from "client-zip";
@@ -53,9 +53,16 @@ function FileCard({ file, selected, onToggle }: { file: GridFile; selected: bool
         </label>
         <a href={file.shortUrl} target="_blank" rel="noopener noreferrer" className="block h-full w-full">
           {file.video ? (
-            <video src={`${file.url}#t=0.5`} preload="metadata" muted playsInline className="h-full w-full object-cover" />
+            <video src={`${file.url}#t=0.5`} preload="metadata" disablePictureInPicture muted playsInline className="h-full w-full object-cover" />
           ) : (
-            <img src={file.url} alt={file.name} loading="lazy" className="h-full w-full object-cover" />
+            <Image
+              src={file.url}
+              alt={file.name}
+              fill
+              quality={70}
+              sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+              className="object-cover"
+            />
           )}
         </a>
         {file.video ? <span className="absolute bottom-2 left-2 rounded bg-black/70 px-1.5 py-0.5 text-xs text-white">Video</span> : null}
