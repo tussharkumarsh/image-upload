@@ -1,27 +1,18 @@
-/** App-wide limits. Keep in sync with the media-library bucket settings. */
-export const MEDIA_BUCKET = "media-library";
-
-/** Public bucket: holds copies of PUBLISHED files only. */
-export const PUBLIC_BUCKET = "media-public";
-
-/** 50 MB: Supabase Free plan maximum and the limit chosen for this project. */
+/** 50 MB per file. */
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
-/** Files above this size use resumable (TUS) uploads. */
-export const RESUMABLE_THRESHOLD_BYTES = 6 * 1024 * 1024;
-
-export const ALLOWED_MIME_TYPES = {
-  "image/jpeg": { type: "image", extensions: ["jpg", "jpeg"] },
-  "image/png": { type: "image", extensions: ["png"] },
-  "image/webp": { type: "image", extensions: ["webp"] },
-  "image/gif": { type: "image", extensions: ["gif"] },
-  "video/mp4": { type: "video", extensions: ["mp4"] },
-  "video/webm": { type: "video", extensions: ["webm"] },
+export const ALLOWED_TYPES = {
+  "image/jpeg": ["jpg", "jpeg"],
+  "image/png": ["png"],
+  "image/webp": ["webp"],
+  "image/gif": ["gif"],
+  "video/mp4": ["mp4"],
+  "video/webm": ["webm"],
 } as const;
 
-export type AllowedMimeType = keyof typeof ALLOWED_MIME_TYPES;
-export type MediaFileType = "image" | "video" | "document";
-export type MediaRole = "super_admin" | "team_member" | "client";
+export type AllowedType = keyof typeof ALLOWED_TYPES;
+export const ALLOWED_CONTENT_TYPES = Object.keys(ALLOWED_TYPES) as AllowedType[];
+export const ALLOWED_EXTENSIONS: string[] = Object.values(ALLOWED_TYPES).flat();
 
 /** Bulk ZIP download limits (the ZIP is built in the browser). */
 export const BULK_MAX_FILES = 100;
