@@ -46,6 +46,3 @@ export function siteUrl(): string {
   return vercel ? `https://${vercel}` : "http://localhost:3000";
 }
 
-export function shortUrl(pathname: string) {
-  return `${siteUrl()}/m/${pathname}`;
-}

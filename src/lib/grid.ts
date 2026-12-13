@@ -1,6 +1,7 @@
 import "server-only";
 import type { GridFile } from "@/components/file-grid";
-import { shortUrl, type FileItem } from "./blob";
+import type { FileItem } from "./blob";
+import { shortUrl } from "./shortlinks";
 import { displayName, isVideo, parseFilePath } from "./paths";
 
 export function toGridFiles(files: FileItem[]): GridFile[] {
